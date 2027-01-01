@@ -3,7 +3,8 @@
    <div class="knob" data-for="ID" data-label="Izena"> batek ID horretako
    <select> edo <input type="number"> ezkutua kontrolatzen du.
    - arrastatu gora/behera, gurpila, geziak, Home/End, PageUp/PageDown
-   - urratsetako biragailuetan (select) klik batek hurrengo posiziora eramaten du
+   - urratsetako biragailuetan (select, edo data-click dutenetan) klik batek
+     hurrengo posiziora eramaten du (azkenetik lehenera itzultzen da)
    Aldatzean elementuari 'input' eta 'change' gertaerak bidaltzen zaizkio,
    beraz gainerako kodeak select/input arrunt bat balitz bezala irakurtzen du.
    ========================================================== */
@@ -139,7 +140,7 @@ window.Knob = (function () {
       });
       const end = () => {
         if (!drag) return;
-        if (!drag.moved && this.isSel) this.set((this.i + 1) % this.n);
+        if (!drag.moved && (this.isSel || this.host.dataset.click !== undefined)) this.set((this.i + 1) % this.n);
         drag = null;
         this.host.classList.remove('grab');
       };
