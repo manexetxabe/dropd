@@ -155,6 +155,7 @@ button, select, input { font: inherit; }
 }
 .knob-ptr { position: absolute; left: 50%; top: 3%; z-index: 1; width: 3px; height: 24%; margin-left: -1.5px; border-radius: 2px; background: #f6eed8; box-shadow: 0 0 2px rgba(0, 0, 0, .8); }
 .knob-val {
+  white-space: nowrap;
   min-width: 70px; padding: 1px 8px; border-radius: 4px; text-align: center;
   font: 20px/1.1 var(--f-disp); color: var(--amber); background: var(--vfd-bg);
   text-shadow: 0 0 6px rgba(255, 170, 60, .75); box-shadow: inset 0 2px 4px #000, 0 1px 0 rgba(255, 255, 255, .35);

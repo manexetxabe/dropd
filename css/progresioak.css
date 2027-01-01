@@ -3,7 +3,10 @@
    ========================================================== */
 
 /* tonua eta graduak (anbar pantaila) */
-.keyinfo { flex: 1 1 380px; align-self: stretch; align-content: center; }
+.keyinfo { flex: 1 1 380px; align-self: center; align-content: center; min-height: 120px; flex-wrap: nowrap; }
+/* lehen zutabea (tonua) lerro bakarrean: bestela Chrome-k zatituta neurtzen zuen
+   eta tonua aldatzean aurrealde osoaren altuera hazten zen */
+.keyinfo > div:first-child { white-space: nowrap; }
 .keyinfo .alt { margin-top: 4px; letter-spacing: .1em; text-transform: none; font-size: 13px; }
 
 /* ---------- Progresioaren zinta (kasete-etiketa) ---------- */
@@ -108,3 +111,13 @@
 }
 .deg.out { background: transparent; color: var(--mute); text-shadow: none; box-shadow: none; border: 1.5px dashed var(--mute); }
 #pills .empty { color: #c9b68d; padding: 6px 2px; }
+
+/* aurrealdeko 2. lerroa zabaleran: biragailuak eta pantaila lerro bakarrean.
+   (flex-wrap habiaratuarekin Chrome-k pantailaren altuera zabalera okerrean
+   neurtzen zuen, eta tonua aldatzean aurrealde osoa hazten zen) */
+@media (min-width: 701px) {
+  #f .plate-row:last-child { flex-wrap: nowrap; }
+  #f .plate-row:last-child .knobs { flex: none; flex-wrap: nowrap; }
+  #f .plate-row:last-child .keyinfo { flex: 1 1 0; }
+}
+@media (max-width: 700px) { .keyinfo { flex-wrap: wrap; } }
