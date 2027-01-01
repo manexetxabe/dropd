@@ -146,6 +146,9 @@ window.Knob = (function () {
       };
       d.addEventListener('pointerup', end);
       d.addEventListener('pointercancel', () => { drag = null; this.host.classList.remove('grab'); });
+      /* data-reset: klik bikoitzak hasierako baliora itzultzen du */
+      const initial = this.i;
+      if (this.host.dataset.reset !== undefined) d.addEventListener('dblclick', () => this.set(initial));
       d.addEventListener('wheel', e => {
         if (this.t.disabled) return;
         e.preventDefault();

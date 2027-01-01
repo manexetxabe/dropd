@@ -1,11 +1,13 @@
 /* ==========================================================
-   TONUA ALDATU: MP3 baten tonua aldatu abiadura aldatu gabe
+   TONUA: audio baten tonua aldatu abiadura aldatu gabe
    Abesti osoa Web Worker batean prozesatzen da (phase vocoder
    phase-locking-arekin + birlaginketa). Dena memorian, ezer ez da igotzen.
+   Erabilera (akordeak.js):
+     const p = PitchShifter(audioElementua, { onProgress, onDone });
+     p.load(fitxategia, audioBufferra);  p.set(semitonoak);
    ========================================================== */
-(function () {
+window.PitchShifter = (function () {
   'use strict';
-  const $ = id => document.getElementById(id);
 
   /* worker-aren kodea: funtzio hau testu bihurtu eta Blob batetik abiarazten da
      (horrela file:// bidez irekita ere badabil) */
@@ -124,86 +126,68 @@
     return new Blob([buf], { type: 'audio/wav' });
   }
 
-  /* ---------- Interfazea ---------- */
-  const audio = $('audio'), statusEl = $('status'), semiEl = $('semi');
-  let original = null, semitones = 0, busy = false;
-  let cache = new Map(); // semitonoak -> audioaren URLa (dena memorian)
+  /* audio-elementu bati lotutako tonu-aldatzailea */
+  return function PitchShifter(audio, { onProgress = () => {}, onDone = () => {} } = {}) {
+    let original = null, semitones = 0, busy = false, job = 0;
+    let cache = new Map(); // semitonoak -> audioaren URLa (dena memorian)
 
-  function setBusy(on) {
-    busy = on;
-    semiEl.disabled = on;
-    $('reset').disabled = on;
-    Knob.sync('semi');
-  }
-  function showSemi() { semiEl.value = semitones; Knob.sync('semi'); }
-  function setSource(url) {
-    const t = audio.currentTime, wasPlaying = !audio.paused;
-    audio.src = url;
-    audio.addEventListener('loadedmetadata', () => {
-      audio.currentTime = t;
-      if (wasPlaying) audio.play();
-    }, { once: true });
-  }
-
-  $('file').addEventListener('change', async e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    cache.forEach(url => URL.revokeObjectURL(url));
-    cache = new Map();
-    const url = URL.createObjectURL(file);
-    cache.set(0, url);
-    semitones = 0; showSemi();
-    audio.src = url;
-    $('fname').textContent = file.name;
-    statusEl.textContent = 'Kargatzen…';
-    try {
-      const ctx = new AudioContext();
-      original = await ctx.decodeAudioData(await file.arrayBuffer());
-      ctx.close();
-      statusEl.textContent = 'Prest';
-    } catch (err) {
-      original = null;
-      statusEl.textContent = 'Ezin izan da irakurri';
+    /* iturria aldatu uneko posizioa eta erreprodukzio-egoera mantenduz */
+    function setSource(url) {
+      const t = audio.currentTime, wasPlaying = !audio.paused;
+      audio.src = url;
+      audio.addEventListener('loadedmetadata', () => {
+        audio.currentTime = t;
+        if (wasPlaying) audio.play();
+      }, { once: true });
     }
-  });
 
-  function setSemi(v) {
-    v = Math.max(-12, Math.min(12, v));
-    if (busy || !original || v === semitones) {
-      if (!original && v !== 0) statusEl.textContent = 'Kargatu MP3 bat lehenik';
-      showSemi();
-      return;
-    }
-    semitones = v; showSemi();
-    if (cache.has(v)) { setSource(cache.get(v)); statusEl.textContent = 'Prest'; return; }
+    return {
+      get semitones() { return semitones; },
+      get busy() { return busy; },
+      get ready() { return !!original; },
 
-    setBusy(true);
-    statusEl.textContent = 'Prozesatzen… 0%';
-    const channels = [];
-    for (let c = 0; c < original.numberOfChannels; c++) channels.push(original.getChannelData(c).slice());
-    const w = getWorker();
-    w.onmessage = e => {
-      if (e.data.progress !== undefined) {
-        statusEl.textContent = 'Prozesatzen… ' + Math.round(e.data.progress * 100) + '%';
-        return;
-      }
-      const url = URL.createObjectURL(toWav(e.data.channels, original.sampleRate));
-      cache.set(v, url);
-      if (cache.size > 6) { // memoria gehiegi ez pilatzeko
-        const oldKey = [...cache.keys()].find(k => k !== 0 && k !== v);
-        URL.revokeObjectURL(cache.get(oldKey));
-        cache.delete(oldKey);
-      }
-      setSource(url);
-      setBusy(false);
-      statusEl.textContent = 'Prest';
+      /* fitxategi berria: jatorrizkoa 0 semitonotan */
+      load(url, buffer) {
+        job++;
+        if (busy && worker) { worker.terminate(); worker = null; } // aurreko fitxategiaren lana bertan behera
+        cache.forEach((u, k) => { if (k !== 0) URL.revokeObjectURL(u); });
+        cache = new Map([[0, url]]);
+        original = buffer;
+        semitones = 0;
+        busy = false;
+      },
+
+      /* tonua aldatu; false itzultzen du ezin bada (kargatu gabe edo lanean) */
+      set(v) {
+        v = Math.max(-12, Math.min(12, v));
+        if (busy || !original) return false;
+        if (v === semitones) return true;
+        semitones = v;
+        if (cache.has(v)) { setSource(cache.get(v)); onDone(v); return true; }
+
+        busy = true;
+        const my = job, buf = original;
+        onProgress(0);
+        const channels = [];
+        for (let c = 0; c < buf.numberOfChannels; c++) channels.push(buf.getChannelData(c).slice());
+        const w = getWorker();
+        w.onmessage = e => {
+          if (my !== job) return; // bitartean beste fitxategi bat kargatu da
+          if (e.data.progress !== undefined) { onProgress(e.data.progress); return; }
+          const url = URL.createObjectURL(toWav(e.data.channels, buf.sampleRate));
+          cache.set(v, url);
+          if (cache.size > 6) { // memoria gehiegi ez pilatzeko
+            const oldKey = [...cache.keys()].find(k => k !== 0 && k !== v);
+            URL.revokeObjectURL(cache.get(oldKey));
+            cache.delete(oldKey);
+          }
+          busy = false;
+          if (semitones === v) setSource(url);
+          onDone(v);
+        };
+        w.postMessage({ channels, r: Math.pow(2, v / 12) }, channels.map(a => a.buffer));
+        return true;
+      },
     };
-    w.postMessage({ channels, r: Math.pow(2, v / 12) }, channels.map(a => a.buffer));
-  }
-  semiEl.addEventListener('change', () => setSemi(+semiEl.value));
-  $('reset').addEventListener('click', () => setSemi(0));
-
-  audio.addEventListener('play', () => App.lamp('pitch', true));
-  audio.addEventListener('pause', () => App.lamp('pitch', false));
-  App.on('tab', id => { if (id !== 'p-pitch') audio.pause(); });
+  };
 })();

@@ -5,6 +5,8 @@
    zuzenduz, 3) 24 akorde maiorren eta minorren txantiloiekin alderatu,
    4) Viterbik sekuentzia probableena aukeratzen du, aldaketak zigortuz.
    Diagramak progresioetan aukeratutako afinazioarekin marrazten dira.
+   Tonua biragailuak abestia transposatzen du (tonua.js) eta akordeak harekin;
+   capo-ak jotzeko formak aldatzen ditu.
    ========================================================== */
 (function () {
   'use strict';
@@ -35,10 +37,13 @@
 
   /* benetako akordea (abestian entzuten dena) */
   const chordName = s => s === NO_CHORD ? '–' : CHORD_ROOTS[s % 12] + (s < 12 ? '' : 'm');
-  /* capo-arekin jotzeko forma: capo-aren trasteak adina semitono behera */
-  let capo = 0;
-  const shapeName = s => s === NO_CHORD ? '–' : CHORD_ROOTS[((s % 12) - capo + 12) % 12] + (s < 12 ? '' : 'm');
-  const realNote = s => capo && s !== NO_CHORD ? 'Soinua: ' + chordName(s) : '';
+  /* tonua (semitonoak) eta capo-a: entzuten dena = jatorrizkoa + tonua;
+     jotzeko forma = entzuten dena − capo-aren trasteak */
+  let capo = 0, semi = 0;
+  const nameAt = (s, shift) => s === NO_CHORD ? '–' : CHORD_ROOTS[((s % 12) + shift + 24) % 12] + (s < 12 ? '' : 'm');
+  const soundName = s => nameAt(s, semi);
+  const shapeName = s => nameAt(s, semi - capo);
+  const realNote = s => capo && s !== NO_CHORD ? 'Soinua: ' + soundName(s) : '';
 
   /* x: audio monoa CH_SR Hz-etan. Itzultzen du [{ chord, start, end }] segundotan. */
   async function detectChords(x, onProgress = () => {}) {
@@ -159,6 +164,10 @@
     if (chordUrl) URL.revokeObjectURL(chordUrl);
     chordUrl = URL.createObjectURL(file);
     chordAudio.src = chordUrl;
+    shifter.load(chordUrl, null);
+    semi = 0;
+    semiEl.disabled = false;
+    setSemiKnob(0);
     chordSegs = []; chordIdx = -1;
     $('chordResult').hidden = true;
     $('cfname').textContent = file.name;
@@ -167,6 +176,8 @@
       const ctx = new AudioContext();
       const buf = await ctx.decodeAudioData(await file.arrayBuffer());
       ctx.close();
+      if (job !== chordJob) return;
+      shifter.load(chordUrl, buf);           // tonua aldatzeko prest
       const off = new OfflineAudioContext(1, Math.ceil(buf.duration * CH_SR), CH_SR); // mono, 11025 Hz
       const src = off.createBufferSource();
       src.buffer = buf; src.connect(off.destination); src.start();
@@ -239,16 +250,36 @@
 
   /* sekuentziako botoia: capo-arekiko forma, denbora eta (capo-arekin) benetako akordea */
   function labelSeg(g) {
-    g.el.innerHTML = `${shapeName(g.chord)}${capo && g.chord !== NO_CHORD ? `<i>(${chordName(g.chord)})</i>` : ''}<small>${fmtTime(g.start)}</small>`;
+    g.el.innerHTML = `${shapeName(g.chord)}${capo && g.chord !== NO_CHORD ? `<i>(${soundName(g.chord)})</i>` : ''}<small>${fmtTime(g.start)}</small>`;
   }
-  /* capo-a aldatzean izenak eta diagramak eguneratu */
-  $('capo').addEventListener('change', () => {
-    capo = +$('capo').value;
+  /* izenak eta diagramak berriro marraztu (capo-a edo tonua aldatzean) */
+  function relabel() {
     if (!chordSegs.length) return;
     renderSet();
     chordSegs.forEach(labelSeg);
     chordIdx = -1;
     updateCurrentChord();
+  }
+  $('capo').addEventListener('change', () => { capo = +$('capo').value; relabel(); });
+
+  /* tonua: audioa prozesatu eta akordeak semitono berdinak mugitu */
+  const semiEl = $('semi');
+  function setSemiKnob(v) { semiEl.value = v; Knob.sync('semi'); }
+  const shifter = PitchShifter(chordAudio, {
+    onProgress: p => { chordStatus.textContent = 'Tonua aldatzen… ' + Math.round(p * 100) + '%'; },
+    onDone: () => { semiEl.disabled = false; Knob.sync('semi'); chordStatus.textContent = 'Prest'; },
+  });
+  semiEl.addEventListener('change', () => {
+    const v = +semiEl.value;
+    if (!shifter.ready) {
+      chordStatus.textContent = chordSegs.length || chordJob ? 'Itxaron, abestia aztertzen ari da' : 'Kargatu MP3 bat lehenik';
+      setSemiKnob(shifter.semitones);
+      return;
+    }
+    if (!shifter.set(v)) { setSemiKnob(shifter.semitones); return; }
+    semi = shifter.semitones;
+    relabel();
+    if (shifter.busy) { semiEl.disabled = true; Knob.sync('semi'); }
   });
 
   /* afinazioa aldatzean diagramak berriro marraztu */

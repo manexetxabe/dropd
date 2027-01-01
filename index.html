@@ -23,7 +23,6 @@
   <nav class="channels" role="tablist" aria-label="Atalak">
     <button type="button" role="tab" id="tab-prog" aria-controls="p-prog" aria-selected="true">Progresioak</button>
     <button type="button" role="tab" id="tab-tuner" aria-controls="p-tuner" aria-selected="false" tabindex="-1">Afinagailua</button>
-    <button type="button" role="tab" id="tab-pitch" aria-controls="p-pitch" aria-selected="false" tabindex="-1">Tonua aldatu</button>
     <button type="button" role="tab" id="tab-chords" aria-controls="p-chords" aria-selected="false" tabindex="-1">Akordeak</button>
   </nav>
   <span class="lamp" id="lamp" title="Soinua jotzen ari denean pizten da"></span>
@@ -100,6 +99,7 @@
     <div class="rack-head">
       <span class="deck-label">Hasiera</span>
       <div id="filt" class="mini-row"></div>
+      <label class="search"><span class="vh">Bilatu pilulak</span><input type="search" id="psearch" placeholder="Bilatu: C Am · I vi" autocomplete="off" spellcheck="false" title="Akordeak (C, Am, F#…) edo graduak (I, ii, vi…), hurrenez hurren: progresioa horrela hasten diren pilulak"></label>
       <span class="n" id="pcount"></span>
     </div>
     <div id="pills" aria-label="Progresio-pilulak: arrastatu edo sakatu progresiora gehitzeko"></div>
@@ -136,31 +136,19 @@
   </div>
 </section>
 
-<!-- ============ 3. Tonua aldatu ============ -->
-<section class="panel" id="p-pitch" role="tabpanel" aria-labelledby="tab-pitch" hidden>
-  <div class="plate pitch">
-    <div class="loader">
-      <label class="key load"><input type="file" id="file" accept="audio/*" class="vh"><span aria-hidden="true">⏏</span><em>Kargatu MP3</em></label>
-      <span class="fname" id="fname">Fitxategirik ez</span>
-    </div>
-    <input type="number" id="semi" min="-12" max="12" value="0" hidden>
-    <div class="knob big" data-for="semi" data-label="Semitonoak" data-sign></div>
-    <button class="key" id="reset" type="button"><em>Berrezarri</em></button>
-    <div class="vfd status"><small>Egoera</small><b id="status">Prest</b></div>
-  </div>
-  <div class="tape-box"><audio id="audio" controls></audio></div>
-  <p class="hint">Abiadura aldatu gabe igotzen edo jaisten du tonua. Dena zure nabigatzailean egiten da: ez da ezer igotzen.</p>
-</section>
-
-<!-- ============ 4. Akordeak detektatu ============ -->
+<!-- ============ 3. Akordeak: detektatu, capo-a eta tonua ============ -->
 <section class="panel" id="p-chords" role="tabpanel" aria-labelledby="tab-chords" hidden>
   <div class="plate">
     <div class="loader">
       <label class="key load"><input type="file" id="chordFile" accept="audio/*" class="vh"><span aria-hidden="true">⏏</span><em>Kargatu MP3</em></label>
       <span class="fname" id="cfname">Fitxategirik ez</span>
     </div>
-    <input type="number" id="capo" min="0" max="11" value="0" hidden>
-    <div class="knob" data-for="capo" data-label="Capo" data-click data-suffix=". trastea" data-zero="Caporik ez"></div>
+    <div class="knobs">
+      <input type="number" id="capo" min="0" max="11" value="0" hidden>
+      <div class="knob" data-for="capo" data-label="Capo" data-click data-suffix=". trastea" data-zero="Caporik ez"></div>
+      <input type="number" id="semi" min="-12" max="12" value="0" hidden>
+      <div class="knob" data-for="semi" data-label="Tonua" data-sign data-unit="st" data-zero="Jatorrizkoa" data-reset title="Klik bikoitza: jatorrizko tonura"></div>
+    </div>
     <div class="vfd status"><small>Egoera</small><b id="chordStatus">Prest</b></div>
   </div>
   <div class="tape-box"><audio id="chordAudio" controls></audio></div>
@@ -175,7 +163,7 @@
     <h3 class="sec-title">Sekuentzia <span class="hint">(sakatu bat une horretara joateko)</span></h3>
     <div id="chordTimeline" class="timeline"></div>
   </div>
-  <p class="hint">Akorde maiorrak eta minorrak detektatzen ditu, eta diagramak Progresioak fitxan aukeratutako afinazioan marrazten dira. Capo-a jarriz gero, akordeak capo-arekiko formetara aldatzen dira, eta benetan entzuten dena «Soinua» gisa agertzen da. Estimazio automatikoa da: hobeto dabil gitarra edo pianoa argi entzuten diren abestietan; perkusio edo ahots askorekin aldaketaren bat huts egin dezake.</p>
+  <p class="hint">Akorde maiorrak eta minorrak detektatzen ditu, eta diagramak Progresioak fitxan aukeratutako afinazioan marrazten dira. Tonua biragailuak abestia semitonoka igotzen edo jaisten du abiadura aldatu gabe (klik bikoitza: jatorrizkora), eta akordeak ere harekin aldatzen dira. Capo-a jarriz gero, akordeak capo-arekiko formetara aldatzen dira; benetan entzuten dena «Soinua» gisa agertzen da. Dena zure nabigatzailean egiten da: ez da ezer igotzen. Estimazio automatikoa da: hobeto dabil gitarra edo pianoa argi entzuten diren abestietan; perkusio edo ahots askorekin aldaketaren bat huts egin dezake.</p>
 </section>
 
 </div>

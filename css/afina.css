@@ -1,5 +1,5 @@
 /* ==========================================================
-   AFINAGAILUA, TONUA ALDATU eta AKORDEAK fitxak
+   AFINAGAILUA eta AKORDEAK fitxak
    ========================================================== */
 
 /* ---------- Afinagailua: VU neurgailua ---------- */
@@ -43,7 +43,7 @@
 .strings span.hit { color: var(--amber); text-shadow: 0 0 6px rgba(255, 170, 60, .8); }
 .strings span.ok { color: var(--green); text-shadow: 0 0 6px rgba(141, 255, 122, .8); }
 
-/* ---------- Fitxategiak kargatzea eta audioa ---------- */
+/* ---------- Fitxategia kargatzea eta audioa ---------- */
 .loader { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .fname { font: 15px var(--f-type); max-width: 30ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .status { flex: 1 1 220px; }
@@ -54,7 +54,6 @@
   border: 2px solid #000; box-shadow: inset 0 0 0 1px #4d4136;
 }
 .tape-box audio { display: block; width: 100%; }
-.pitch .knob { margin: 0 6px; }
 
 /* ---------- Akordeak ---------- */
 .now { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px 28px; margin-top: 20px; }

@@ -194,19 +194,41 @@
     if (a.length === 4) { PERMS.push(a); return; }
     for (let i = 0; i < 6; i++) if (!a.includes(i)) gen([...a, i]);
   })([]);
-  let filt = -1, pillsKey = '';
+  let filt = -1, pillsKey = '', query = '';
+
+  /* bilatzailea: hitz bakoitza pilularen posizio bati dagokio, hasieratik.
+     Hitza gradua (I, ii, vi…; maiuskula/minuskula berdin) edo akordea izan daiteke:
+     "a" edo "A" → A-n oinarritutako edozein (A edo Am), "Am" → minorra bakarrik. */
+  const ROMANS = DEGS.map(d => d[1].toLowerCase());
+  function tokenTest(tok) {
+    const t = tok.toLowerCase();
+    if (ROMANS.includes(t)) return i => DEGS[i][1].toLowerCase() === t;
+    const m = tok.match(/^([A-Ga-g])([#b]?)(m?)$/);
+    if (!m) return () => false;
+    const root = pc(m[1], m[2]), minor = !!m[3];
+    return i => md(curKey + DEGS[i][0], 12) === root && (!minor || DEGS[i][2] === 'm');
+  }
+  function queryTest() {
+    const toks = query.split(/[\s,;–-]+/).filter(Boolean);
+    if (!toks.length) return () => true;
+    if (toks.length > 4) return () => false;
+    const tests = toks.map(tokenTest);
+    return p => tests.every((f, k) => f(p[k]));
+  }
 
   function drawPills() {
-    const key = curKey + '_' + filt;
+    const key = curKey + '_' + filt + '_' + query;
     if (key === pillsKey) return;
     pillsKey = key;
-    const list = PERMS.filter(p => filt < 0 || p[0] === filt);
+    const match = queryTest();
+    const list = PERMS.filter(p => (filt < 0 || p[0] === filt) && match(p));
     $('pills').innerHTML = list.map(p => {
       const names = p.map(i => spell(curKey + DEGS[i][0], curKey) + DEGS[i][2]), h = PERMS.indexOf(p);
       return `<span class="pill" draggable="true" role="button" tabindex="0" data-c="${names.join(' ')}" data-h="${h}" style="--h:${h}">`
         + p.map((i, j) => `<b>${DEGS[i][1]}</b> ${names[j]}`).join(' <i>–</i> ') + '</span>';
     }).join('');
     $('pcount').textContent = list.length + ' pilula';
+    if (!list.length) $('pills').innerHTML = '<span class="empty">Ez dago horrela hasten den pilularik.</span>';
     $('pills').scrollTop = 0;
     pillsEnd();
   }
@@ -359,6 +381,11 @@
     filt = +b.dataset.f;
     $('filt').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     drawPills();
+  });
+  $('psearch').addEventListener('input', () => { query = $('psearch').value.trim(); drawPills(); });
+  $('psearch').addEventListener('keydown', e => {
+    if (e.key === 'Escape') { $('psearch').value = ''; query = ''; drawPills(); }
+    if (e.key === 'Enter') e.preventDefault();   // ez bidali formularioa
   });
   $('pills').addEventListener('click', e => { const p = e.target.closest('.pill'); if (p) add(p.dataset.c, +p.dataset.h); });
   $('pills').addEventListener('keydown', e => {
