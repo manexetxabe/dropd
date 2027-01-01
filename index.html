@@ -126,6 +126,7 @@
       <div class="vfd readout">
         <div><small>Maiztasuna</small><b id="freq">— Hz</b></div>
         <div><small>Cent</small><b id="cents">± 0</b></div>
+        <div class="tstatus"><small>Egoera</small><span id="tstatus">Itzalita</span></div>
       </div>
       <div>
         <span class="plate-label">Sokak (aukeratutako afinazioa)</span>
@@ -158,21 +159,23 @@
       <label class="key load"><input type="file" id="chordFile" accept="audio/*" class="vh"><span aria-hidden="true">⏏</span><em>Kargatu MP3</em></label>
       <span class="fname" id="cfname">Fitxategirik ez</span>
     </div>
+    <input type="number" id="capo" min="0" max="11" value="0" hidden>
+    <div class="knob" data-for="capo" data-label="Capo" data-suffix=". trastea" data-zero="Caporik ez"></div>
     <div class="vfd status"><small>Egoera</small><b id="chordStatus">Prest</b></div>
   </div>
   <div class="tape-box"><audio id="chordAudio" controls></audio></div>
   <div id="chordResult" hidden>
     <div class="now">
-      <div class="vfd big"><small>Orain</small><b id="chordNow">–</b></div>
+      <div class="vfd big"><small>Orain</small><b id="chordNow">–</b><small class="real" id="chordNowReal"></small></div>
       <div id="diagNow" class="paper diag-now"></div>
-      <div class="vfd"><small>Hurrengoa</small><b id="chordNext">–</b></div>
+      <div class="vfd"><small>Hurrengoa</small><b id="chordNext">–</b><small class="real" id="chordNextReal"></small></div>
     </div>
     <h3 class="sec-title">Abestiko akordeak</h3>
     <div id="chordSet" class="chord-set"></div>
     <h3 class="sec-title">Sekuentzia <span class="hint">(sakatu bat une horretara joateko)</span></h3>
     <div id="chordTimeline" class="timeline"></div>
   </div>
-  <p class="hint">Akorde maiorrak eta minorrak detektatzen ditu, eta diagramak Progresioak fitxan aukeratutako afinazioan marrazten dira. Estimazio automatikoa da: hobeto dabil gitarra edo pianoa argi entzuten diren abestietan; perkusio edo ahots askorekin aldaketaren bat huts egin dezake.</p>
+  <p class="hint">Akorde maiorrak eta minorrak detektatzen ditu, eta diagramak Progresioak fitxan aukeratutako afinazioan marrazten dira. Capo-a jarriz gero, akordeak capo-arekiko formetara aldatzen dira, eta benetan entzuten dena «Soinua» gisa agertzen da. Estimazio automatikoa da: hobeto dabil gitarra edo pianoa argi entzuten diren abestietan; perkusio edo ahots askorekin aldaketaren bat huts egin dezake.</p>
 </section>
 
 </div>

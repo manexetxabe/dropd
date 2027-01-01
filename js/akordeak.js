@@ -33,7 +33,12 @@
     };
   }
 
+  /* benetako akordea (abestian entzuten dena) */
   const chordName = s => s === NO_CHORD ? '–' : CHORD_ROOTS[s % 12] + (s < 12 ? '' : 'm');
+  /* capo-arekin jotzeko forma: capo-aren trasteak adina semitono behera */
+  let capo = 0;
+  const shapeName = s => s === NO_CHORD ? '–' : CHORD_ROOTS[((s % 12) - capo + 12) % 12] + (s < 12 ? '' : 'm');
+  const realNote = s => capo && s !== NO_CHORD ? 'Soinua: ' + chordName(s) : '';
 
   /* x: audio monoa CH_SR Hz-etan. Itzultzen du [{ chord, start, end }] segundotan. */
   async function detectChords(x, onProgress = () => {}) {
@@ -145,7 +150,7 @@
   const chordAudio = $('chordAudio'), chordStatus = $('chordStatus'), timeline = $('chordTimeline');
   let chordSegs = [], chordIdx = -1, chordUrl = null, chordJob = 0;
   const fmtTime = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
-  const diagram = s => s === NO_CHORD || !App.diagram ? '' : App.diagram(chordName(s));
+  const diagram = s => s === NO_CHORD || !App.diagram ? '' : App.diagram(shapeName(s));
 
   $('chordFile').addEventListener('change', async e => {
     const file = e.target.files[0];
@@ -184,7 +189,7 @@
     const total = new Map();
     for (const g of chordSegs) if (g.chord !== NO_CHORD) total.set(g.chord, (total.get(g.chord) || 0) + g.end - g.start);
     $('chordSet').innerHTML = [...total].sort((a, b) => b[1] - a[1])
-      .map(([s]) => `<div class="diag paper"><b>${chordName(s)}</b>${diagram(s)}</div>`).join('');
+      .map(([s]) => `<div class="diag paper"><b>${shapeName(s)}</b>${capo ? `<small>${realNote(s)}</small>` : ''}${diagram(s)}</div>`).join('');
   }
   function renderChords() {
     renderSet();
@@ -193,7 +198,8 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'mini';
-      b.innerHTML = `${chordName(g.chord)}<small>${fmtTime(g.start)}</small>`;
+      g.el = b;
+      labelSeg(g);
       b.addEventListener('click', () => { chordAudio.currentTime = g.start + 0.01; if (chordAudio.paused) chordAudio.play(); });
       g.el = b;
       timeline.appendChild(b);
@@ -213,9 +219,11 @@
     chordIdx = i;
     const g = chordSegs[i], next = chordSegs.slice(i + 1).find(n => n.chord !== NO_CHORD);
     g.el.classList.add('cur');
-    $('chordNow').textContent = chordName(g.chord);
+    $('chordNow').textContent = shapeName(g.chord);
+    $('chordNowReal').textContent = realNote(g.chord);
     $('diagNow').innerHTML = diagram(g.chord);
-    $('chordNext').textContent = next ? chordName(next.chord) : '–';
+    $('chordNext').textContent = next ? shapeName(next.chord) : '–';
+    $('chordNextReal').textContent = next ? realNote(next.chord) : '';
     /* sekuentzia korritu uneko akordea ikusgai egon dadin */
     const top = g.el.offsetTop, h = timeline.clientHeight;
     if (top < timeline.scrollTop || top + g.el.offsetHeight > timeline.scrollTop + h) timeline.scrollTop = top - h / 3;
@@ -228,6 +236,20 @@
   chordAudio.addEventListener('seeked', updateCurrentChord);
   chordAudio.addEventListener('play', () => App.lamp('chords', true));
   chordAudio.addEventListener('pause', () => App.lamp('chords', false));
+
+  /* sekuentziako botoia: capo-arekiko forma, denbora eta (capo-arekin) benetako akordea */
+  function labelSeg(g) {
+    g.el.innerHTML = `${shapeName(g.chord)}${capo && g.chord !== NO_CHORD ? `<i>(${chordName(g.chord)})</i>` : ''}<small>${fmtTime(g.start)}</small>`;
+  }
+  /* capo-a aldatzean izenak eta diagramak eguneratu */
+  $('capo').addEventListener('change', () => {
+    capo = +$('capo').value;
+    if (!chordSegs.length) return;
+    renderSet();
+    chordSegs.forEach(labelSeg);
+    chordIdx = -1;
+    updateCurrentChord();
+  });
 
   /* afinazioa aldatzean diagramak berriro marraztu */
   App.on('tuning', () => { if (chordSegs.length) { renderSet(); chordIdx = -1; updateCurrentChord(); } });

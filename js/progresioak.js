@@ -207,7 +207,12 @@
         + p.map((i, j) => `<b>${DEGS[i][1]}</b> ${names[j]}`).join(' <i>–</i> ') + '</span>';
     }).join('');
     $('pcount').textContent = list.length + ' pilula';
+    $('pills').scrollTop = 0;
+    pillsEnd();
   }
+  /* behealdera iristean itzala kendu */
+  const pillsEnd = () => { const p = $('pills'); p.classList.toggle('end', p.scrollTop + p.clientHeight >= p.scrollHeight - 4); };
+  $('pills').addEventListener('scroll', pillsEnd, { passive: true });
 
   /* ---------- Progresioaren zinta ---------- */
   function drawSegs() {

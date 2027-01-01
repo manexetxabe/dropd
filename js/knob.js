@@ -77,7 +77,8 @@ window.Knob = (function () {
       const d = this.host.dataset;
       if (this.isSel) { const o = this.t.options[this.i]; return o ? o.text + (d.unit ? ' ' + d.unit : '') : ''; }
       const v = +this.t.value;
-      return (d.sign !== undefined && v > 0 ? '+' : '') + v + (d.unit ? ' ' + d.unit : '');
+      if (v === 0 && d.zero) return d.zero;
+      return (d.sign !== undefined && v > 0 ? '+' : '') + v + (d.suffix || '') + (d.unit ? ' ' + d.unit : '');
     }
 
     draw() {

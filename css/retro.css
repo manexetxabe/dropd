@@ -38,7 +38,7 @@ button, select, input { font: inherit; }
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
 [hidden] { display: none !important; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.amp { max-width: 1240px; margin: 0 auto; padding: 18px 18px 48px; }
+.amp { width: 100%; padding: 18px clamp(12px, 2vw, 32px) 48px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* ---------- Goiburua: grille-oihala, logoa, kanalak ---------- */
@@ -254,6 +254,14 @@ button, select, input { font: inherit; }
   --ink: #2a1f14; --mute: #8a7658; --acc: #b5391a; --bg: #efe4c6; --line: #c9b98f;
   color: var(--ink);
   background: linear-gradient(rgba(255, 255, 255, .25), transparent 40%), var(--cream);
+}
+
+/* ---------- Korritze-barra ikusgarria (pilulak, sekuentzia) ---------- */
+#pills, .timeline { scrollbar-width: auto; scrollbar-color: #e3c98a #140d07; }
+@supports not (scrollbar-color: auto) {
+  #pills::-webkit-scrollbar, .timeline::-webkit-scrollbar { width: 14px; }
+  #pills::-webkit-scrollbar-track, .timeline::-webkit-scrollbar-track { background: #140d07; border-radius: 7px; box-shadow: inset 0 1px 3px #000; }
+  #pills::-webkit-scrollbar-thumb, .timeline::-webkit-scrollbar-thumb { background: linear-gradient(90deg, #f3e2b0, #c9a962); border: 2px solid #140d07; border-radius: 7px; }
 }
 
 /* ---------- Pantaila txikiak ---------- */

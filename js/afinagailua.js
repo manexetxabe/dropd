@@ -90,18 +90,42 @@
     $('micLbl').textContent = 'Piztu mikrofonoa';
     App.lamp('mic', false);
     reset();
+    status('Itzalita');
+  }
+
+  /* egoera-mezua pantailan (err = gorriz) */
+  function status(msg, err) {
+    $('tstatus').textContent = msg;
+    $('tstatus').classList.toggle('err', !!err);
+  }
+  /* mikrofonoaren akatsak azalpen ulergarri bihurtu */
+  function micError(err) {
+    if (!window.isSecureContext || !navigator.mediaDevices)
+      return 'Helbide honetan nabigatzaileak ez du mikrofonoa uzten. Ireki fitxategia zuzenean (file://), localhost-etik edo https bidez.';
+    switch (err && err.name) {
+      case 'NotAllowedError': case 'SecurityError':
+        return 'Mikrofonoaren baimena ukatu da. Eman baimena helbide-barrako ikonoan eta saiatu berriro. (VS Code-ren aurrebistak ez du mikrofonoa uzten: ireki Chrome edo Firefox-en.)';
+      case 'NotFoundError': case 'OverconstrainedError':
+        return 'Ez da mikrofonorik aurkitu. Konektatu bat eta saiatu berriro.';
+      case 'NotReadableError': case 'AbortError':
+        return 'Mikrofonoa beste programa batek erabiltzen du edo sistemak blokeatu du.';
+      default:
+        return 'Ezin izan da mikrofonoa erabili: ' + (err && err.message || err);
+    }
   }
 
   micBtn.addEventListener('click', async () => {
     if (tuner) return stopTuner();
     micBtn.disabled = true;
+    status('Baimena eskatzen…');
     let stream;
     try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('mediaDevices');
       stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
     } catch (err) {
-      alert('Ezin izan da mikrofonoa erabili: ' + err.message);
+      status(micError(err), true);
       micBtn.disabled = false;
       return;
     }
@@ -116,13 +140,17 @@
     $('micLbl').textContent = 'Itzali mikrofonoa';
     App.lamp('mic', true);
     setNeedle(0);
+    status('Entzuten… jo soka bat');
+    if (ctx.state === 'suspended') ctx.resume();
 
-    let smooth = null;
+    let smooth = null, lastHeard = 0;
     (function loop() {
       if (!tuner) return;
       analyser.getFloatTimeDomainData(buf);
       const f = autoCorrelate(buf, ctx.sampleRate);
       if (f > 60 && f < 1200) {
+        if (!lastHeard) status('Nota detektatuta');
+        lastHeard = performance.now();
         smooth = smooth && Math.abs(f - smooth) / smooth < 0.05 ? smooth * 0.8 + f * 0.2 : f;
         const midi = 69 + 12 * Math.log2(smooth / 440);
         const nearest = Math.round(midi);
@@ -138,6 +166,7 @@
           s.className = hit ? (ok ? 'hit ok' : 'hit') : '';
         });
       }
+      else if (lastHeard && performance.now() - lastHeard > 1500) { lastHeard = 0; status('Entzuten… jo soka bat'); }
       tuner.raf = requestAnimationFrame(loop);
     })();
   });
