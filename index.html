@@ -17,7 +17,7 @@
 <!-- ============ Goiburua: marka, kanal-hautatzailea eta pilotu-argia ============ -->
 <header class="amp-head">
   <div class="brand">
-    <span class="logo">Dropd</span>
+    <span class="logo">Dropd <span class="lamp sm" id="lamp" title="Pilotu-argia: soinua jotzen ari denean pizten da"></span></span>
     <span class="model">Progresio-makina · mod. 27</span>
   </div>
   <nav class="channels" role="tablist" aria-label="Atalak">
@@ -25,7 +25,14 @@
     <button type="button" role="tab" id="tab-tuner" aria-controls="p-tuner" aria-selected="false" tabindex="-1">Afinagailua</button>
     <button type="button" role="tab" id="tab-chords" aria-controls="p-chords" aria-selected="false" tabindex="-1">Akordeak</button>
   </nav>
-  <span class="lamp" id="lamp" title="Soinua jotzen ari denean pizten da"></span>
+  <div class="head-knob">
+    <select id="tun" hidden>
+      <option value="dadds" data-short="DAD D#">D A D D#</option>
+      <option value="dropd" data-short="Drop D">Drop D</option>
+      <option value="std" data-short="Std">Standard</option>
+    </select>
+    <div class="knob" data-for="tun" data-label="Afinazioa"></div>
+  </div>
 </header>
 
 <!-- ============ 1. Progresioak ============ -->
@@ -69,13 +76,6 @@
           <option value="piano" data-short="Piano">Pianoa</option>
         </select>
         <div class="knob" data-for="tone" data-label="Soinua"></div>
-
-        <select id="tun" hidden>
-          <option value="dadds" data-short="DAD D#">D A D D#</option>
-          <option value="dropd" data-short="Drop D">Drop D</option>
-          <option value="std" data-short="Std">Standard</option>
-        </select>
-        <div class="knob" data-for="tun" data-label="Afinazioa"></div>
 
         <select id="ksel" hidden><option value="auto" data-short="Auto">Automatikoa</option></select>
         <div class="knob" data-for="ksel" data-label="Tonua"></div>
@@ -160,6 +160,9 @@
     </div>
     <h3 class="sec-title">Abestiko akordeak</h3>
     <div id="chordSet" class="chord-set"></div>
+    <h3 class="sec-title">Progresio-pilulak abestian <span class="hint" id="songKey"></span></h3>
+    <div id="songPills" class="song-pills"></div>
+    <p class="hint small">Sakatu pilula bat abestiaren une horretara joateko (berriro sakatuta, hurrengo agerpenera). «+» botoiak Progresioak fitxara gehitzen du.</p>
     <h3 class="sec-title">Sekuentzia <span class="hint">(sakatu bat une horretara joateko)</span></h3>
     <div id="chordTimeline" class="timeline"></div>
   </div>

@@ -452,6 +452,8 @@
 
   /* beste atalek akordeen diagramak marraz ditzaten, uneko afinazioarekin */
   App.diagram = name => { const c = parse(name); return c.err ? '' : svg(c); };
+  /* Akordeak fitxak abestian aurkitutako pilulak erakutsi eta hona gehitu ditzan */
+  App.progressions = { perms: PERMS, degs: DEGS, add: (names, h) => add(names, h) };
 
   /* ---------- Hasiera: I V vi IV pilula ---------- */
   setTuning($('tun').value);

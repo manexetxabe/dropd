@@ -201,6 +201,7 @@
     for (const g of chordSegs) if (g.chord !== NO_CHORD) total.set(g.chord, (total.get(g.chord) || 0) + g.end - g.start);
     $('chordSet').innerHTML = [...total].sort((a, b) => b[1] - a[1])
       .map(([s]) => `<div class="diag paper"><b>${shapeName(s)}</b>${capo ? `<small>${realNote(s)}</small>` : ''}${diagram(s)}</div>`).join('');
+    renderPills();
   }
   function renderChords() {
     renderSet();
@@ -247,6 +248,79 @@
   chordAudio.addEventListener('seeked', updateCurrentChord);
   chordAudio.addEventListener('play', () => App.lamp('chords', true));
   chordAudio.addEventListener('pause', () => App.lamp('chords', false));
+
+  /* ---------- Progresio-pilulak abestian ----------
+     1) sekuentzia garbitu (hutsuneak, < 0,35 s-ko zatiak eta errepikapen jarraituak kendu)
+     2) tonu maiorra: akorde diatonikoek (kalitatea barne) iraupen gehien zein tonutan duten
+     3) ezkerretik eskuinera: 4 akorde jarraian tonuan eta desberdinak → pilula bat (eta 4 aurrera) */
+  let songPills = [];
+  function findPills() {
+    const P = App.progressions;
+    if (!P) return { key: 0, found: [] };
+    const degOf = (s, t) => s === NO_CHORD ? -1
+      : P.degs.findIndex(([iv, , q]) => (t + iv) % 12 === s % 12 && (q === 'm') === (s >= 12));
+    let key = 0, best = -1;
+    for (let t = 0; t < 12; t++) {
+      let sc = 0;
+      for (const g of chordSegs) {
+        const d = degOf(g.chord, t);
+        if (d >= 0) sc += (g.end - g.start) * (d === 0 ? 1.3 : 1); // tonikak pixka bat gehiago
+      }
+      if (sc > best) { best = sc; key = t; }
+    }
+    const seq = [];
+    for (const g of chordSegs) {
+      if (g.chord === NO_CHORD || g.end - g.start < 0.35) continue;
+      if (seq.length && seq[seq.length - 1].chord === g.chord) continue;
+      seq.push(g);
+    }
+    const found = new Map();
+    for (let i = 0; i + 4 <= seq.length;) {
+      const win = seq.slice(i, i + 4), d = win.map(g => degOf(g.chord, key));
+      if (d.every(x => x >= 0) && new Set(d).size === 4) {
+        const h = P.perms.findIndex(p => p.join() === d.join());
+        if (!found.has(h)) found.set(h, { h, d, chords: win.map(g => g.chord), times: [] });
+        found.get(h).times.push(win[0].start);
+        i += 4;
+      } else i++;
+    }
+    return { key, found: [...found.values()] };   // abestian agertzen diren ordenan
+  }
+  function renderPills() {
+    const P = App.progressions, { key, found } = findPills();
+    songPills = found;
+    $('songKey').textContent = found.length ? '· tonua: ' + CHORD_ROOTS[(key + semi + 24) % 12] + ' maiorra' : '';
+    $('songPills').innerHTML = found.map((f, k) =>
+      `<span class="song-pill"><span class="pill" role="button" tabindex="0" data-k="${k}" style="--h:${f.h}" title="${f.times.length} aldiz · lehena ${fmtTime(f.times[0])}">`
+      + f.d.map((di, j) => `<b>${P.degs[di][1]}</b> ${shapeName(f.chords[j])}`).join(' <i>–</i> ')
+      + `<em class="cnt">×${f.times.length}</em></span>`
+      + `<button type="button" class="mini add" data-add="${k}" title="Progresioak fitxara gehitu" aria-label="Progresioak fitxara gehitu">+</button></span>`
+    ).join('') || '<span class="empty">Ez da pilularik aurkitu: tonuko 4 akorde desberdin jarraian behar dira.</span>';
+  }
+  let pillHop = { k: -1, n: 0 };
+  function jumpPill(k) {
+    const f = songPills[k];
+    if (!f) return;
+    pillHop = { k, n: pillHop.k === k ? (pillHop.n + 1) % f.times.length : 0 };
+    chordAudio.currentTime = f.times[pillHop.n] + 0.01;
+    if (chordAudio.paused) chordAudio.play();
+    $('songPills').querySelectorAll('.pill').forEach(p => p.classList.toggle('cur', +p.dataset.k === k));
+  }
+  $('songPills').addEventListener('click', e => {
+    const a = e.target.closest('[data-add]');
+    if (a) {
+      const f = songPills[+a.dataset.add];
+      App.progressions.add(f.chords.map(shapeName).join(' '), f.h);
+      chordStatus.textContent = 'Progresioetara gehituta: ' + f.chords.map(shapeName).join(' ');
+      return;
+    }
+    const p = e.target.closest('.pill');
+    if (p) jumpPill(+p.dataset.k);
+  });
+  $('songPills').addEventListener('keydown', e => {
+    const p = e.target.closest('.pill');
+    if (p && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); jumpPill(+p.dataset.k); }
+  });
 
   /* sekuentziako botoia: capo-arekiko forma, denbora eta (capo-arekin) benetako akordea */
   function labelSeg(g) {

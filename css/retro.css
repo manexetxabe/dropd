@@ -74,6 +74,14 @@ button, select, input { font: inherit; }
   background: linear-gradient(#ffd68a, #e3a548);
 }
 
+/* goiburuko biragailua (afinazioa): argia tolex ilunaren gainean */
+.head-knob .knob { --size: 84px; }
+.head-knob .knob-label { color: #e0cfa0; }
+.head-knob .knob-scale line { stroke: #e0cfa0; }
+.head-knob .knob-scale text { fill: #e0cfa0; }
+.head-knob .knob-scale text.on { fill: var(--amber); }
+.logo .lamp.sm { display: inline-block; vertical-align: middle; margin-left: 6px; transform: rotate(4deg); }
+
 /* pilotu-argia (jewel lamp) */
 .lamp {
   flex: none; width: 26px; height: 26px; border-radius: 50%;
