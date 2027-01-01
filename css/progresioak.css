@@ -1,0 +1,95 @@
+/* ==========================================================
+   PROGRESIOAK fitxa
+   ========================================================== */
+
+/* tonua eta graduak (anbar pantaila) */
+.keyinfo { flex: 1 1 380px; align-self: stretch; align-content: center; }
+.keyinfo .alt { margin-top: 4px; letter-spacing: .1em; text-transform: none; font-size: 13px; }
+
+/* ---------- Progresioaren zinta (kasete-etiketa) ---------- */
+.deck {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+  margin-top: 18px; padding: 14px 16px; border-radius: 10px;
+  background: linear-gradient(#2f2823, #1b1714);
+  border: 2px solid #000; box-shadow: inset 0 0 0 1px #4d4136, 0 6px 14px rgba(0, 0, 0, .45);
+}
+.deck-label { color: var(--cream-2); }
+.prog {
+  flex: 1 1 360px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  min-height: 50px; padding: 7px; border-radius: 4px;
+  font-family: var(--f-type); color: var(--paper-ink);
+  background: repeating-linear-gradient(0deg, transparent 0 23px, rgba(140, 100, 50, .16) 23px 24px), var(--cream);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .35);
+}
+.prog.over { outline: 3px dashed var(--amber); outline-offset: 3px; }
+#segs { display: contents; }
+.prog .ph { color: #8a7a60; padding: 0 6px; }
+.seg {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 2px 0 12px;
+  border-radius: 3px; white-space: nowrap; cursor: grab; user-select: none;
+  font-size: 15px; color: #1c140c;
+  background: hsl(var(--h, 40) 62% 78%);
+  border-left: 5px solid hsl(var(--h, 40) 55% 45%);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .25);
+}
+.seg.drag { opacity: .4; }
+.seg.cur { outline: 2.5px solid #1c140c; outline-offset: 1px; }
+.seg .x { width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; font-size: 17px; line-height: 1; }
+.seg .x:hover { background: rgba(0, 0, 0, .14); }
+
+/* ---------- Pilulen apala (kasete-etiketak) ---------- */
+.rack {
+  margin-top: 16px; padding: 14px 16px; border-radius: 10px;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .12) 0 2px, transparent 2px 9px),
+    linear-gradient(#4a3524, #2c1f14);
+  border: 2px solid #000; box-shadow: inset 0 0 0 1px #6b5035, 0 6px 14px rgba(0, 0, 0, .45);
+}
+.rack-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
+.rack .n { color: #c9b68d; font-size: 13px; margin-left: auto; }
+#pills { display: flex; flex-wrap: wrap; gap: 8px; max-height: 214px; overflow-y: auto; padding: 2px 4px 6px 2px; scrollbar-color: #8b7a58 #2c1f14; }
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
+  border-radius: 3px; cursor: grab; user-select: none;
+  font: 13px var(--f-type); color: #1c140c;
+  background: linear-gradient(hsl(var(--h) 60% 84%), hsl(var(--h) 55% 76%));
+  border-top: 4px solid hsl(var(--h) 55% 48%);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .45);
+}
+.pill:hover { background: hsl(var(--h) 70% 90%); }
+.pill b { font: 600 14px var(--f-label); }
+.pill i { font-style: normal; opacity: .45; }
+.pill.drag { opacity: .4; }
+
+/* ---------- Legenda ---------- */
+.leg { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 22px 2px 14px; font-size: 14px; color: #c9b68d; }
+.leg i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; border: 1px solid #000; }
+.leg .d-root { background: var(--cream); }
+.leg .d-fifth { background: #8a7658; }
+.leg .d-third { background: #d9532c; }
+
+/* ---------- Akorde-txartelak (paper krema) ---------- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 16px; }
+.grid .empty { color: #b9a886; }
+.card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 16px 10px 14px; border-radius: 4px;
+  border: 3px solid transparent;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, .55);
+  transition: border-color .1s, transform .1s, box-shadow .1s;
+}
+.card.hc { box-shadow: inset 0 8px 0 hsl(var(--h) 55% 55%), 0 8px 18px rgba(0, 0, 0, .55); }
+.card.on { border-color: var(--amber); transform: translateY(-4px); box-shadow: inset 0 8px 0 hsl(var(--h, 40) 55% 55%), 0 0 0 2px #000, 0 0 26px rgba(255, 170, 60, .65); }
+.card h2 { margin: 0; font: 30px/1.05 var(--f-type); }
+.card.err h2 { color: var(--acc); }
+.card .k { min-height: 20px; font-size: 13px; color: var(--mute); text-align: center; }
+.card .fr { font: 600 15px var(--f-label); letter-spacing: 2px; }
+.card.flip { cursor: pointer; }
+.card.flip:hover:not(.on) { border-color: #a58c5c; }
+.card .key.sm { margin-top: 4px; }
+.deg {
+  min-width: 52px; padding: 5px 12px; border-radius: 4px; text-align: center;
+  font: 24px/1 var(--f-disp); color: var(--amber); background: var(--vfd-bg);
+  text-shadow: 0 0 6px rgba(255, 170, 60, .7); box-shadow: inset 0 2px 4px #000;
+}
+.deg.out { background: transparent; color: var(--mute); text-shadow: none; box-shadow: none; border: 1.5px dashed var(--mute); }

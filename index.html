@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dropd · progresioak eta afinagailua</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=Special+Elite&family=VT323&family=Yellowtail&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/retro.css">
+<link rel="stylesheet" href="css/progresioak.css">
+<link rel="stylesheet" href="css/afina.css">
+</head>
+<body>
+<div class="amp">
+
+<!-- ============ Goiburua: marka, kanal-hautatzailea eta pilotu-argia ============ -->
+<header class="amp-head">
+  <div class="brand">
+    <span class="logo">Dropd</span>
+    <span class="model">Progresio-makina · mod. 27</span>
+  </div>
+  <nav class="channels" role="tablist" aria-label="Atalak">
+    <button type="button" role="tab" id="tab-prog" aria-controls="p-prog" aria-selected="true">Progresioak</button>
+    <button type="button" role="tab" id="tab-tuner" aria-controls="p-tuner" aria-selected="false" tabindex="-1">Afinagailua</button>
+    <button type="button" role="tab" id="tab-pitch" aria-controls="p-pitch" aria-selected="false" tabindex="-1">Tonua aldatu</button>
+    <button type="button" role="tab" id="tab-chords" aria-controls="p-chords" aria-selected="false" tabindex="-1">Akordeak</button>
+  </nav>
+  <span class="lamp" id="lamp" title="Soinua jotzen ari denean pizten da"></span>
+</header>
+
+<!-- ============ 1. Progresioak ============ -->
+<section class="panel" id="p-prog" role="tabpanel" aria-labelledby="tab-prog">
+  <form class="plate rows" id="f">
+    <div class="plate-row">
+      <div class="transport">
+        <button class="key play" id="play" type="submit"><span aria-hidden="true">▶</span><em id="playLbl">Jo</em></button>
+        <button class="key" id="stop" type="button"><span aria-hidden="true">■</span><em>Gelditu</em></button>
+      </div>
+
+      <div class="knobs">
+        <input type="number" id="vol" min="0" max="100" value="80" hidden>
+        <div class="knob" data-for="vol" data-label="Bolumena"></div>
+
+        <input type="number" id="bpm" min="40" max="240" value="90" hidden>
+        <div class="knob" data-for="bpm" data-label="Tempoa" data-unit="BPM"></div>
+
+        <select id="beats" hidden><option>1</option><option>2</option><option selected>4</option><option>8</option></select>
+        <div class="knob" data-for="beats" data-label="Aldiak" data-unit="aldi"></div>
+      </div>
+
+      <fieldset class="keys">
+        <legend>Erritmoa</legend>
+        <div class="keys-row">
+          <label><input type="radio" name="rhythm" value="strum"><span>Kolpea</span></label>
+          <label><input type="radio" name="rhythm" value="eighths" checked><span>Kortxeak</span></label>
+          <label><input type="radio" name="rhythm" value="chug"><span>Chug</span></label>
+          <label><input type="radio" name="rhythm" value="arp"><span>Arpegioa</span></label>
+        </div>
+      </fieldset>
+
+      <label class="toggle"><input type="checkbox" id="loop" checked><span class="lever" aria-hidden="true"></span><span>Errepikatu</span></label>
+    </div>
+
+    <div class="plate-row">
+      <div class="knobs">
+        <select id="tone" hidden>
+          <option value="ac" data-short="Akus" selected>Akustikoa</option>
+          <option value="dist" data-short="Dist">Distortsioa</option>
+          <option value="piano" data-short="Piano">Pianoa</option>
+        </select>
+        <div class="knob" data-for="tone" data-label="Soinua"></div>
+
+        <select id="tun" hidden>
+          <option value="dadds" data-short="DAD D#">D A D D#</option>
+          <option value="dropd" data-short="Drop D">Drop D</option>
+          <option value="std" data-short="Std">Standard</option>
+        </select>
+        <div class="knob" data-for="tun" data-label="Afinazioa"></div>
+
+        <select id="ksel" hidden><option value="auto" data-short="Auto">Automatikoa</option></select>
+        <div class="knob" data-for="ksel" data-label="Tonua"></div>
+      </div>
+
+      <div class="vfd keyinfo" aria-live="polite">
+        <div><small>Tonua</small><b id="kname">—</b><small class="alt" id="kalt"></small></div>
+        <div class="grow"><small>Graduak</small><b id="kdeg">—</b></div>
+      </div>
+    </div>
+  </form>
+
+  <div class="deck">
+    <span class="deck-label" id="plab">Progresioa</span>
+    <div id="prog" class="prog" role="group" aria-labelledby="plab"><div id="segs"></div></div>
+    <button type="button" class="key sm" id="undo" title="Azken pilula kendu">⌫ Kendu</button>
+    <button type="button" class="key sm" id="clear">Garbitu</button>
+  </div>
+
+  <div class="rack">
+    <div class="rack-head">
+      <span class="deck-label">Hasiera</span>
+      <div id="filt" class="mini-row"></div>
+      <span class="n" id="pcount"></span>
+    </div>
+    <div id="pills" aria-label="Progresio-pilulak: arrastatu edo sakatu progresiora gehitzeko"></div>
+  </div>
+
+  <div class="leg">
+    <span><i class="d-root"></i>Tonikoa</span>
+    <span><i class="d-fifth"></i>Bostena</span>
+    <span><i class="d-third"></i>Hirugarrena</span>
+    <span>Zenbakiak: trasteak, larritik zorrotzera · × = ez da jotzen · ⁶ = 1. inbertsioa · marra etena = tonuz kanpo</span>
+  </div>
+  <div class="grid" id="cards" aria-live="polite"></div>
+</section>
+
+<!-- ============ 2. Afinagailua ============ -->
+<section class="panel" id="p-tuner" role="tabpanel" aria-labelledby="tab-tuner" hidden>
+  <div class="plate tuner">
+    <div class="vu-box">
+      <svg id="vu" viewBox="0 0 300 180" role="img" aria-label="Afinazio-neurgailua"></svg>
+      <div class="vfd vu-note"><b id="note">–</b></div>
+    </div>
+    <div class="tuner-side">
+      <button class="key big" id="micBtn" type="button" aria-pressed="false"><span class="lamp sm" aria-hidden="true"></span><em id="micLbl">Piztu mikrofonoa</em></button>
+      <div class="vfd readout">
+        <div><small>Maiztasuna</small><b id="freq">— Hz</b></div>
+        <div><small>Cent</small><b id="cents">± 0</b></div>
+      </div>
+      <div>
+        <span class="plate-label">Sokak (aukeratutako afinazioa)</span>
+        <div class="strings" id="strings"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. Tonua aldatu ============ -->
+<section class="panel" id="p-pitch" role="tabpanel" aria-labelledby="tab-pitch" hidden>
+  <div class="plate pitch">
+    <div class="loader">
+      <label class="key load"><input type="file" id="file" accept="audio/*" class="vh"><span aria-hidden="true">⏏</span><em>Kargatu MP3</em></label>
+      <span class="fname" id="fname">Fitxategirik ez</span>
+    </div>
+    <input type="number" id="semi" min="-12" max="12" value="0" hidden>
+    <div class="knob big" data-for="semi" data-label="Semitonoak" data-sign></div>
+    <button class="key" id="reset" type="button"><em>Berrezarri</em></button>
+    <div class="vfd status"><small>Egoera</small><b id="status">Prest</b></div>
+  </div>
+  <div class="tape-box"><audio id="audio" controls></audio></div>
+  <p class="hint">Abiadura aldatu gabe igotzen edo jaisten du tonua. Dena zure nabigatzailean egiten da: ez da ezer igotzen.</p>
+</section>
+
+<!-- ============ 4. Akordeak detektatu ============ -->
+<section class="panel" id="p-chords" role="tabpanel" aria-labelledby="tab-chords" hidden>
+  <div class="plate">
+    <div class="loader">
+      <label class="key load"><input type="file" id="chordFile" accept="audio/*" class="vh"><span aria-hidden="true">⏏</span><em>Kargatu MP3</em></label>
+      <span class="fname" id="cfname">Fitxategirik ez</span>
+    </div>
+    <div class="vfd status"><small>Egoera</small><b id="chordStatus">Prest</b></div>
+  </div>
+  <div class="tape-box"><audio id="chordAudio" controls></audio></div>
+  <div id="chordResult" hidden>
+    <div class="now">
+      <div class="vfd big"><small>Orain</small><b id="chordNow">–</b></div>
+      <div id="diagNow" class="paper diag-now"></div>
+      <div class="vfd"><small>Hurrengoa</small><b id="chordNext">–</b></div>
+    </div>
+    <h3 class="sec-title">Abestiko akordeak</h3>
+    <div id="chordSet" class="chord-set"></div>
+    <h3 class="sec-title">Sekuentzia <span class="hint">(sakatu bat une horretara joateko)</span></h3>
+    <div id="chordTimeline" class="timeline"></div>
+  </div>
+  <p class="hint">Akorde maiorrak eta minorrak detektatzen ditu, eta diagramak Progresioak fitxan aukeratutako afinazioan marrazten dira. Estimazio automatikoa da: hobeto dabil gitarra edo pianoa argi entzuten diren abestietan; perkusio edo ahots askorekin aldaketaren bat huts egin dezake.</p>
+</section>
+
+</div>
+
+<script src="js/knob.js"></script>
+<script src="js/app.js"></script>
+<script src="js/soinua.js"></script>
+<script src="js/progresioak.js"></script>
+<script src="js/afinagailua.js"></script>
+<script src="js/tonua.js"></script>
+<script src="js/akordeak.js"></script>
+</body>
+</html>

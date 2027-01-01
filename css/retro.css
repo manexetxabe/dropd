@@ -1,0 +1,271 @@
+/* ==========================================================
+   RETRO: anplifikadore analogiko zaharraren itxura
+   tolex beltza · urre-koloreko aurrealdea · bakelitazko biragailuak
+   kaseteko teklak · palanka-etengailua · anbar pantailak
+   ========================================================== */
+:root {
+  --tolex: #1a1613;
+  --plate-ink: #2b1e12;
+  --cream: #efe4c6;
+  --cream-2: #e2d3ac;
+  --paper-ink: #2a1f14;
+  --amber: #ffb347;
+  --amber-dim: #a87434;
+  --vfd-bg: #140c05;
+  --lamp: #ff4a1c;
+  --green: #8dff7a;
+  --f-label: "Oswald", "Arial Narrow", system-ui, sans-serif;
+  --f-disp: "VT323", ui-monospace, monospace;
+  --f-type: "Special Elite", "Courier New", monospace;
+  --f-logo: "Yellowtail", "Brush Script MT", cursive;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  color: var(--cream);
+  font: 16px/1.5 var(--f-label);
+  /* tolex ehundura */
+  background-color: var(--tolex);
+  background-image:
+    radial-gradient(rgba(255, 255, 255, .035) 1px, transparent 1.6px),
+    radial-gradient(rgba(0, 0, 0, .4) 1px, transparent 1.6px);
+  background-size: 5px 5px, 7px 7px;
+  background-position: 0 0, 2px 3px;
+  overflow-x: clip;
+}
+button, select, input { font: inherit; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.amp { max-width: 1240px; margin: 0 auto; padding: 18px 18px 48px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- Goiburua: grille-oihala, logoa, kanalak ---------- */
+.amp-head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px;
+  padding: 16px 22px; border-radius: 14px;
+  background:
+    repeating-linear-gradient(45deg, rgba(0, 0, 0, .28) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, .28) 0 2px, transparent 2px 5px),
+    linear-gradient(#6a5238, #3e2f21);
+  border: 3px solid #0d0b09;
+  box-shadow: inset 0 0 0 2px #c9b587, inset 0 0 40px rgba(0, 0, 0, .65), 0 10px 24px rgba(0, 0, 0, .55);
+}
+.brand { display: flex; flex-direction: column; }
+.logo {
+  font-family: var(--f-logo); font-size: 52px; line-height: 1; color: var(--cream);
+  text-shadow: 0 2px 0 #000, 0 0 14px rgba(255, 220, 160, .3);
+  transform: rotate(-4deg); transform-origin: left bottom;
+}
+.model { font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: #e0cfa0; margin-top: 2px; }
+.channels { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.channels button {
+  min-height: 44px; padding: 0 16px; border-radius: 6px; cursor: pointer;
+  font: 600 13px var(--f-label); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--plate-ink); background: linear-gradient(#f6eed8, #cdbd96);
+  border: 1px solid #000; box-shadow: 0 5px 0 #6d5a3a, 0 6px 10px rgba(0, 0, 0, .55);
+  transition: transform .06s, box-shadow .06s;
+}
+.channels button:hover { background: linear-gradient(#fff7e2, #d8c8a0); }
+.channels button[aria-selected=true] {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #6d5a3a, inset 0 2px 5px rgba(0, 0, 0, .35);
+  background: linear-gradient(#ffd68a, #e3a548);
+}
+
+/* pilotu-argia (jewel lamp) */
+.lamp {
+  flex: none; width: 26px; height: 26px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c8614a, #5a1206 60%, #2a0600);
+  box-shadow: 0 0 0 3px #1a1a1a, 0 0 0 6px #a9a9a9, 0 0 0 7px #000;
+  transition: background .2s, box-shadow .2s;
+}
+.lamp.on, .key[aria-pressed=true] .lamp {
+  background: radial-gradient(circle at 35% 30%, #fff5c8, var(--lamp) 45%, #9a1600);
+  box-shadow: 0 0 0 3px #1a1a1a, 0 0 0 6px #a9a9a9, 0 0 0 7px #000, 0 0 22px 6px rgba(255, 80, 30, .65);
+  animation: glow 1.6s ease-in-out infinite;
+}
+.lamp.sm { width: 14px; height: 14px; box-shadow: 0 0 0 2px #111, 0 0 0 3px #888; }
+.key[aria-pressed=true] .lamp.sm { box-shadow: 0 0 0 2px #111, 0 0 0 3px #888, 0 0 12px 3px rgba(255, 80, 30, .7); }
+@keyframes glow { 50% { filter: brightness(1.2); } }
+
+/* ---------- Aurrealdea: urre-koloreko xafla torlojuekin ---------- */
+.plate {
+  position: relative;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px;
+  margin-top: 18px; padding: 22px 30px; border-radius: 10px;
+  color: var(--plate-ink);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 1px, rgba(0, 0, 0, .035) 1px 3px),
+    linear-gradient(#e8d9ad, #b99d63);
+  border: 2px solid #0d0b09;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -2px 0 rgba(0, 0, 0, .25), 0 8px 18px rgba(0, 0, 0, .55);
+}
+.plate.rows { flex-direction: column; align-items: stretch; }
+.plate-row { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 30px; }
+.plate-row + .plate-row { padding-top: 18px; border-top: 1px solid rgba(43, 30, 18, .25); box-shadow: 0 -1px 0 rgba(255, 255, 255, .35); }
+.plate::before, .plate::after {
+  content: ""; position: absolute; top: 8px; width: 11px; height: 11px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #9a9a9a 55%, #4a4a4a);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35);
+}
+.plate::before { left: 8px; }
+.plate::after { right: 8px; }
+.plate-label, .keys legend, .deck-label {
+  font: 600 12px var(--f-label); letter-spacing: .18em; text-transform: uppercase;
+}
+
+/* ---------- Biragailuak (potentziometroak) ---------- */
+.knobs { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: flex-start; }
+.knob { --size: 96px; display: flex; flex-direction: column; align-items: center; gap: 2px; user-select: none; }
+.knob.big { --size: 136px; }
+.knob-label { font: 600 12px var(--f-label); letter-spacing: .18em; text-transform: uppercase; }
+.knob-dial { position: relative; width: var(--size); height: var(--size); border-radius: 50%; cursor: grab; touch-action: none; }
+.knob.grab .knob-dial { cursor: grabbing; }
+.knob-dial:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--amber); }
+.knob-scale { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.knob-scale line { stroke: var(--plate-ink); stroke-width: 1.6; stroke-linecap: round; }
+.knob-scale text { font: 600 8.5px var(--f-label); fill: var(--plate-ink); text-anchor: middle; dominant-baseline: central; text-transform: uppercase; letter-spacing: .04em; }
+.knob-scale text.on { fill: #a3200c; }
+.knob-cap {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--size) * .56); height: calc(var(--size) * .56);
+  margin: calc(var(--size) * -.28) 0 0 calc(var(--size) * -.28);
+  border-radius: 50%;
+  /* bakelitazko ertz ildaskatua + goialde leuna */
+  background:
+    radial-gradient(circle, #2b2927 0 58%, transparent 59%),
+    repeating-conic-gradient(#121110 0 7deg, #3a3734 7deg 14deg);
+  box-shadow: 0 5px 8px rgba(0, 0, 0, .6), 0 0 0 2px #0a0a0a, inset 0 1px 1px rgba(255, 255, 255, .25);
+  transition: transform .07s;
+}
+.knob-cap::after {
+  content: ""; position: absolute; inset: 24%; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #c4c4c4 35%, #6a6a6a 75%, #333);
+  box-shadow: inset 0 -1px 2px rgba(0, 0, 0, .5), 0 1px 2px rgba(0, 0, 0, .6);
+}
+.knob-ptr { position: absolute; left: 50%; top: 3%; z-index: 1; width: 3px; height: 24%; margin-left: -1.5px; border-radius: 2px; background: #f6eed8; box-shadow: 0 0 2px rgba(0, 0, 0, .8); }
+.knob-val {
+  min-width: 70px; padding: 1px 8px; border-radius: 4px; text-align: center;
+  font: 20px/1.1 var(--f-disp); color: var(--amber); background: var(--vfd-bg);
+  text-shadow: 0 0 6px rgba(255, 170, 60, .75); box-shadow: inset 0 2px 4px #000, 0 1px 0 rgba(255, 255, 255, .35);
+}
+.knob.disabled { opacity: .55; }
+.knob.disabled .knob-dial { cursor: not-allowed; }
+
+/* ---------- Kaseteko teklak ---------- */
+.transport { display: flex; gap: 6px; }
+.key {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 52px; padding: 0 20px; border: 1px solid #000; border-radius: 6px; cursor: pointer;
+  font: 600 14px var(--f-label); letter-spacing: .14em; text-transform: uppercase; color: #f6eed8;
+  background: linear-gradient(#4d4743, #211d1a);
+  box-shadow: 0 6px 0 #0c0a09, 0 7px 12px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .16);
+  transition: transform .05s, box-shadow .05s;
+}
+.key em { font-style: normal; }
+.key span { font-size: 18px; letter-spacing: 0; }
+.key:hover { background: linear-gradient(#58514c, #2a2521); }
+.key:active, .key.down, .key[aria-pressed=true] {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 #0c0a09, inset 0 3px 6px rgba(0, 0, 0, .65);
+}
+.key.play { color: var(--plate-ink); background: linear-gradient(#ffd68a, #d18d2e); }
+.key.play:hover { background: linear-gradient(#ffe0a0, #dc9a3a); }
+.key:disabled { opacity: .5; cursor: default; transform: none; }
+.key.sm { min-height: 38px; padding: 0 14px; font-size: 12px; box-shadow: 0 4px 0 #0c0a09, 0 5px 8px rgba(0, 0, 0, .45); }
+.key.sm:active { transform: translateY(3px); box-shadow: 0 1px 0 #0c0a09, inset 0 2px 4px rgba(0, 0, 0, .6); }
+.key.big { min-height: 60px; padding: 0 24px; font-size: 15px; }
+.key.load:focus-within { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+/* ---------- Piano-teklak (aukera bakarreko botoiak) ---------- */
+.keys { border: 0; margin: 0; padding: 0; }
+.keys legend { padding: 0; margin-bottom: 6px; }
+.keys-row { display: flex; }
+.keys label { position: relative; }
+.keys input { position: absolute; opacity: 0; pointer-events: none; }
+.keys span {
+  display: block; min-width: 78px; padding: 16px 10px 10px; text-align: center; cursor: pointer;
+  font: 600 12px var(--f-label); letter-spacing: .1em; text-transform: uppercase; color: var(--plate-ink);
+  background: linear-gradient(#fcf8ec, #d9cdb0);
+  border: 1px solid #1a1410; border-radius: 0 0 6px 6px;
+  box-shadow: 0 7px 0 #8b7a58, 0 8px 10px rgba(0, 0, 0, .4);
+  transition: transform .05s, box-shadow .05s;
+}
+.keys label + label span { border-left: 0; }
+.keys input:checked + span {
+  transform: translateY(5px);
+  box-shadow: 0 2px 0 #8b7a58, inset 0 3px 6px rgba(0, 0, 0, .25);
+  background: linear-gradient(#ffdf9c, #e8b45a);
+}
+.keys input:focus-visible + span { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+/* ---------- Palanka-etengailua ---------- */
+.toggle { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; font: 600 12px var(--f-label); letter-spacing: .18em; text-transform: uppercase; }
+.toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.lever { position: relative; width: 36px; height: 58px; border-radius: 8px; background: linear-gradient(#3a3a3a, #111); box-shadow: inset 0 2px 4px #000, 0 1px 0 rgba(255, 255, 255, .45); }
+.lever::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px;
+  border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #9d9d9d 60%, #444);
+}
+.lever::after {
+  content: ""; position: absolute; left: 50%; top: 2px; width: 10px; height: 28px; margin-left: -5px;
+  border-radius: 5px; background: linear-gradient(90deg, #8a8a8a, #fff 40%, #9a9a9a);
+  box-shadow: 0 3px 4px rgba(0, 0, 0, .6); transition: top .12s;
+}
+.toggle input:not(:checked) + .lever::after { top: 28px; }
+.toggle input:focus-visible + .lever { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+/* ---------- Anbar pantailak (VFD) ---------- */
+.vfd {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px;
+  padding: 12px 18px; border-radius: 8px;
+  background: radial-gradient(ellipse at 50% 0, #2c1b08, var(--vfd-bg) 70%);
+  border: 2px solid #000;
+  box-shadow: inset 0 3px 12px #000, 0 1px 0 rgba(255, 255, 255, .22);
+  color: var(--amber); font-family: var(--f-disp);
+  text-shadow: 0 0 6px rgba(255, 170, 60, .8), 0 0 16px rgba(255, 140, 30, .35);
+}
+.vfd small { display: block; font: 600 11px var(--f-label); letter-spacing: .22em; text-transform: uppercase; color: var(--amber-dim); text-shadow: none; }
+.vfd b { font-weight: 400; font-size: 32px; line-height: 1.05; }
+.vfd .grow { flex: 1 1 260px; }
+
+/* ---------- Txikiak: botoi-lerroa, oharrak ---------- */
+.mini {
+  min-height: 34px; padding: 0 12px; border-radius: 5px; cursor: pointer;
+  font: 600 13px var(--f-label); letter-spacing: .08em; color: var(--plate-ink);
+  background: linear-gradient(#f6eed8, #cdbd96); border: 1px solid #000;
+  box-shadow: 0 3px 0 #6d5a3a; transition: transform .05s, box-shadow .05s;
+}
+.mini:hover { background: linear-gradient(#fff7e2, #d8c8a0); }
+.mini[aria-pressed=true], .mini.cur {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #6d5a3a, inset 0 2px 4px rgba(0, 0, 0, .3);
+  background: linear-gradient(#ffd68a, #e3a548);
+}
+.mini-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.hint { color: #b9a886; font-size: 14px; margin: 14px 2px 0; }
+.sec-title { font: 600 14px var(--f-label); letter-spacing: .2em; text-transform: uppercase; color: var(--cream-2); margin: 26px 0 10px; }
+.sec-title .hint { letter-spacing: normal; text-transform: none; font-weight: 400; }
+
+/* ---------- Paper krema (akorde-txartelak, diagramak) ---------- */
+.paper {
+  --ink: #2a1f14; --mute: #8a7658; --acc: #b5391a; --bg: #efe4c6; --line: #c9b98f;
+  color: var(--ink);
+  background: linear-gradient(rgba(255, 255, 255, .25), transparent 40%), var(--cream);
+}
+
+/* ---------- Pantaila txikiak ---------- */
+@media (max-width: 600px) {
+  .amp { padding: 10px 10px 40px; }
+  .plate { padding: 20px 16px; gap: 16px; }
+  .plate-row { gap: 14px 16px; }
+  .knob { --size: 78px; }
+  .knob.big { --size: 116px; }
+  .knobs { gap: 6px 8px; }
+  .keys span { min-width: 0; padding: 14px 8px 9px; font-size: 11px; }
+  .channels { margin-left: 0; }
+  .channels button { padding: 0 11px; font-size: 12px; }
+  .logo { font-size: 44px; }
+}
