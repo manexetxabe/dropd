@@ -290,14 +290,18 @@
     const el = $('c' + i);
     if (el) el.classList.add('on');
   }
-  /* progresio osoa behin programatu; amaitu aurretik hurrengo bira (Errepikatu) */
-  function pass() {
+  /* progresioa programatu 'from' akordetik aurrera; amaitu aurretik hurrengo bira (Errepikatu).
+     plan: programatutako akordeak eta haien hasiera-unea, aldaketa batean nondik jarraitu jakiteko */
+  let plan = [];
+  function pass(from = 0) {
     const ok = chords.map((c, i) => [c, i]).filter(([c]) => !c.err);
     if (!ok.length) { stop(); return; }
     const bpm = Math.min(240, Math.max(40, +$('bpm').value || 90)), beat = 60 / bpm, len = beat * (+$('beats').value);
     let t = Math.max(nextAt, Synth.now + 0.08);
-    ok.forEach(([c, i]) => {
+    plan = [];
+    ok.slice(from).forEach(([c, i], k) => {
       schedChord(c, t, len, beat);
+      plan.push({ k: from + k, t });
       timers.push(setTimeout(() => highlight(i), (t - Synth.now) * 1000));
       t += len;
     });
@@ -308,6 +312,20 @@
       else stop();
     }, (t - Synth.now - 0.3) * 1000));
   }
+  /* jotzen ari den bitartean soinua, afinazioa edo erritmoa aldatzean: programatutako
+     notak moztu (bestela zaharrak eta berriak pilatzen dira) eta uneko akordetik jarraitu */
+  function reschedule() {
+    if (!playing) return;
+    const now = Synth.now, cur = plan.filter(p => p.t <= now + 0.02).pop() || plan[0];
+    timers.forEach(clearTimeout);
+    timers = [];
+    Synth.newSession();
+    nextAt = 0;
+    render();
+    const okLen = chords.filter(c => !c.err).length;
+    pass(cur && cur.k < okLen ? cur.k : 0);
+  }
+
   function setPlaying(on) {
     playing = on;
     $('play').classList.toggle('down', on);
@@ -343,8 +361,9 @@
   $('f').addEventListener('submit', e => { e.preventDefault(); play(); });
   $('stop').addEventListener('click', stop);
   $('vol').addEventListener('input', () => Synth.setVolume($('vol').value / 100));
-  $('tone').addEventListener('change', () => { Synth.setTone($('tone').value); warm(); });
-  $('tun').addEventListener('change', () => { setTuning($('tun').value); render(); warm(); });
+  $('tone').addEventListener('change', () => { Synth.setTone($('tone').value); warm(); reschedule(); });
+  $('tun').addEventListener('change', () => { setTuning($('tun').value); render(); warm(); reschedule(); });
+  document.querySelectorAll('input[name=rhythm]').forEach(r => r.addEventListener('change', reschedule));
   $('ksel').addEventListener('change', () => {
     const v = $('ksel').value;
     if (v !== 'auto') {
